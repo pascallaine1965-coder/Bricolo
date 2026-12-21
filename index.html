@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1f6b4a">
+  <meta name="description" content="Bricolo Devis : devis de petits travaux, matériaux et budgets.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <style>
+*{box-sizing:border-box} :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1f2937;background:#f4f6f4}body{margin:0;padding-bottom:30px}header{background:#1f6b4a;color:white;padding:16px max(16px,calc((100vw - 900px)/2));display:flex;justify-content:space-between;align-items:center}.brand{font-size:1.25rem;font-weight:800}header small{opacity:.85}.tabs{display:flex;gap:6px;padding:10px;max-width:900px;margin:auto}.tabs button{flex:1;background:#e4eae6;color:#24513d}.tabs button.active{background:#1f6b4a;color:white}main{max-width:900px;margin:0 auto;padding:10px 14px}.panel{display:none}.panel.active{display:block}.section-head,.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.section-head h1{font-size:1.5rem}.section-head h3{margin:18px 0 10px}h1,h2,h3{color:#193d2d}button{border:0;border-radius:10px;background:#1f6b4a;color:white;padding:11px 14px;font-weight:650;font-size:.95rem;cursor:pointer}button.secondary{background:#e8eee9;color:#214b36}.icon-btn{background:transparent;color:#333;padding:6px}.filters{display:flex;gap:8px;margin:12px 0}.filters input{flex:1}.cards{display:grid;gap:10px}.card{background:white;border:1px solid #e0e7e1;border-radius:14px;padding:14px;margin:10px 0}.project-card{display:flex;justify-content:space-between;gap:12px;align-items:center}.project-card h3{margin:0 0 4px}.project-card p{margin:3px 0;color:#68756c;font-size:.88rem}.amount{font-weight:800;color:#1f6b4a;white-space:nowrap}.hint{color:#68756c;font-size:.86rem}.pill{font-size:.75rem;padding:4px 8px;border-radius:20px;background:#e9f2eb;color:#28613f}.pill.archived{background:#edf0f3;color:#52606b}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5ce;border-radius:9px;background:white;font:inherit;color:#1f2937}label{display:block;font-weight:650;font-size:.9rem;margin:12px 0}label input,label select,label textarea{margin-top:5px;font-weight:400}.file-label{display:block;padding:12px;background:#edf3ee;border-radius:9px}.file-label input{margin-top:8px}.dialog-head h2{margin:0}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}dialog{border:0;border-radius:16px;padding:20px;width:min(94vw,520px);max-height:90vh;overflow:auto;box-shadow:0 15px 50px #0003}dialog::backdrop{background:#10201888}.wide{width:min(96vw,760px)}.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.line{display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 0;border-bottom:1px solid #e6ebe7}.line strong{display:block}.line small{color:#68756c}.line-actions{display:flex;gap:5px;align-items:center}.line-actions button{padding:7px 9px}.total-box{display:flex;justify-content:space-between;align-items:center;background:#edf5ef;padding:15px;border-radius:12px;margin-top:14px}.total-box strong{font-size:1.3rem;color:#1f6b4a}.empty{padding:22px;text-align:center;color:#718078;background:white;border-radius:12px}.material-row{display:flex;justify-content:space-between;gap:10px;align-items:center}.material-row p{margin:4px 0;color:#69756d;font-size:.85rem}hr{border:0;border-top:1px solid #e5e9e6;margin:18px 0}@media(min-width:650px){.cards{grid-template-columns:1fr 1fr}.filters{max-width:650px}}.danger{background:#fbe9e7;color:#a12a1b}[hidden]{display:none!important}
+@media print{body{background:white;padding:0}header,.tabs,main,.detail-actions,#addLineBtn,.icon-btn,.no-print,.line-actions button{display:none!important}dialog:not([open]){display:none!important}dialog[open]{display:block;position:static;width:100%;max-height:none;overflow:visible;box-shadow:none;padding:0}dialog::backdrop{display:none}}
+
+</style>
+  <title>Bricolo Devis</title>
+</head>
+<body>
+<header>
+  <div><div class="brand">🛠️ Bricolo Devis</div><small>Vos projets, matériaux et budgets</small></div>
+  <button id="installBtn" class="secondary" hidden>Installer</button>
+</header>
+<nav class="tabs">
+  <button data-tab="projects" class="active">Devis</button>
+  <button data-tab="materials">Matériaux</button>
+  <button data-tab="backup">Sauvegardes</button>
+</nav>
+<main>
+  <section id="projects" class="panel active">
+    <div class="section-head"><h1>Mes devis</h1><button id="newProject">＋ Nouveau devis</button></div>
+    <div class="filters">
+      <input id="projectSearch" placeholder="Rechercher un devis…">
+      <select id="statusFilter"><option value="all">Tous les statuts</option><option value="draft">En préparation</option><option value="archived">Archivés</option></select>
+    </div>
+    <div id="projectList" class="cards"></div>
+  </section>
+
+  <section id="materials" class="panel">
+    <div class="section-head"><h1>Catalogue matériaux</h1><button id="newMaterial">＋ Ajouter</button></div>
+    <p class="hint">Les prix sont conservés avec leur fournisseur, leur lien et leur date de relevé.</p>
+    <div id="materialList" class="cards"></div>
+  </section>
+
+  <section id="backup" class="panel">
+    <h1>Sauvegardes</h1>
+    <div class="card">
+      <h2>Sauvegarde locale</h2>
+      <p>Exportez tous les devis et matériaux dans un fichier JSON. Conservez-le dans vos fichiers, sur une clé USB ou dans votre espace cloud.</p>
+      <button id="exportBtn">Télécharger une sauvegarde</button>
+      <hr>
+      <label class="file-label">Restaurer une sauvegarde JSON<input id="importFile" type="file" accept=".json,application/json"></label>
+      <p id="backupMessage" class="hint" aria-live="polite"></p>
+    </div>
+    <div class="card">
+      <h2>Synchronisation en ligne</h2>
+      <p>La version de départ fonctionne hors connexion et sauvegarde sur ce téléphone. La synchronisation automatique entre appareils nécessite de choisir un service cloud et de le configurer.</p>
+      <p class="hint">Conseil : commencer par une sauvegarde JSON régulière dans Google Drive, puis ajouter une synchronisation sécurisée dans une version suivante.</p>
+    </div>
+  </section>
+</main>
+
+<dialog id="projectDialog">
+  <form id="projectForm" method="dialog">
+    <div class="dialog-head"><h2 id="projectDialogTitle">Nouveau devis</h2><button type="button" class="icon-btn" data-close="projectDialog">✕</button></div>
+    <input type="hidden" id="projectId">
+    <label>Nom du projet<input id="projectName" required placeholder="Ex. Terrasse bois 20 m²"></label>
+    <label>Catégorie<select id="projectCategory"><option>Terrasse</option><option>Allée de jardin</option><option>Bassin</option><option>Clôture</option><option>Pergola</option><option>Muret</option><option>Autre</option></select></label>
+    <label>Description<textarea id="projectDescription" rows="2"></textarea></label>
+    <label>Dimensions / notes<input id="projectDimensions" placeholder="Ex. 5 m × 4 m"></label>
+    <div class="form-actions"><button type="button" class="secondary" data-close="projectDialog">Annuler</button><button type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<dialog id="detailDialog" class="wide">
+  <div class="dialog-head"><div><h2 id="detailTitle">Détail du devis</h2><span id="detailMeta" class="hint"></span></div><button class="icon-btn" data-close="detailDialog">✕</button></div>
+  <div class="detail-actions">
+    <button id="editProjectBtn" class="secondary">Modifier le projet</button>
+    <button id="archiveProjectBtn" class="secondary">Archiver / réactiver</button>
+    <button id="printBtn" class="secondary">Imprimer / PDF</button>
+    <button id="deleteProjectBtn" class="secondary danger">Supprimer</button>
+  </div>
+  <div class="section-head"><h3>Matériaux du devis</h3><button id="addLineBtn">＋ Ajouter un matériau</button></div>
+  <div id="quoteLines"></div>
+  <div class="total-box"><span>Total matériaux TTC</span><strong id="quoteTotal">0,00 €</strong></div>
+  <p class="hint no-print">Un devis archivé reste modifiable. Chaque modification est enregistrée dans l'historique.</p>
+  <details class="no-print"><summary>Historique des modifications</summary><ul id="historyList"></ul></details>
+</dialog>
+
+<dialog id="lineDialog">
+  <form id="lineForm" method="dialog">
+    <div class="dialog-head"><h2>Matériau du devis</h2><button type="button" class="icon-btn" data-close="lineDialog">✕</button></div>
+    <input type="hidden" id="lineId">
+    <label>Matériau du catalogue<select id="lineMaterial"></select></label>
+    <label>Désignation<input id="lineName" required placeholder="Ex. Vis inox 5×60"></label>
+    <label>Quantité<input id="lineQty" type="number" min="0" step="0.01" value="1" required></label>
+    <label>Prix unitaire TTC (€)<input id="linePrice" type="number" min="0" step="0.01" required></label>
+    <label>Unité<input id="lineUnit" placeholder="m², ml, pièce, sac…"></label>
+    <label>Note<input id="lineNote" placeholder="Optionnel"></label>
+    <div class="form-actions"><button type="button" class="secondary" data-close="lineDialog">Annuler</button><button type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<dialog id="materialDialog">
+  <form id="materialForm" method="dialog">
+    <div class="dialog-head"><h2 id="materialDialogTitle">Nouveau matériau</h2><button type="button" class="icon-btn" data-close="materialDialog">✕</button></div>
+    <input type="hidden" id="materialId">
+    <label>Nom<input id="materialName" required placeholder="Ex. Lame terrasse pin autoclave"></label>
+    <label>Famille<input id="materialFamily" placeholder="Bois, agrégats, plomberie…"></label>
+    <label>Prix unitaire TTC (€)<input id="materialPrice" type="number" min="0" step="0.01" required></label>
+    <label>Unité<input id="materialUnit" required placeholder="m², ml, pièce, kg…"></label>
+    <label>Fournisseur<input id="materialSupplier" placeholder="Magasin / enseigne"></label>
+    <label>URL de la fiche produit<input id="materialUrl" type="url" placeholder="https://…"></label>
+    <label>Date du relevé<input id="materialDate" type="date"></label>
+    <label>Commentaire<input id="materialComment" placeholder="Référence, conditionnement…"></label>
+    <div class="form-actions"><button type="button" id="deleteMaterialBtn" class="secondary danger" hidden>Supprimer</button><button type="button" class="secondary" data-close="materialDialog">Annuler</button><button type="submit">Enregistrer</button></div>
+  </form>
+</dialog>
+
+<script>
+const DB_KEY='bricolo-devis-data-v1';
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+let state={projects:[],materials:[]}, currentProjectId=null, deferredInstall=null;
+const money=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(Number(n)||0);
+const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+function save(){try{localStorage.setItem(DB_KEY,JSON.stringify(state));return true;}catch(e){alert('Enregistrement impossible (stockage plein ou bloqué). Faites une sauvegarde JSON sans attendre.');return false;}}
+const safeUrl=u=>/^https?:\/\//i.test(u||'')?u:'';
+function normalize(d){return{projects:d.projects.map(p=>({...p,id:p.id||uid(),status:p.status==='archived'?'archived':'draft',lines:(Array.isArray(p.lines)?p.lines:[]).map(l=>({...l,id:l.id||uid()})),history:Array.isArray(p.history)?p.history:[]})),materials:d.materials.map(m=>({...m,id:m.id||uid()}))};}
+function load(){const raw=localStorage.getItem(DB_KEY);if(!raw)return;try{const d=JSON.parse(raw);if(d&&Array.isArray(d.projects)&&Array.isArray(d.materials))state=normalize(d);}catch(e){try{localStorage.setItem(DB_KEY+'-corrompu',raw);}catch(_){}}}
+function projectTotal(p){return (p.lines||[]).reduce((s,l)=>s+(Number(l.qty)||0)*(Number(l.price)||0),0)}
+function record(p,action){p.history=p.history||[];p.history.unshift({date:new Date().toISOString(),action,total:projectTotal(p)});p.updatedAt=new Date().toISOString();}
+function showTab(tab){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+function renderProjects(){const q=$('projectSearch').value.toLowerCase(),f=$('statusFilter').value;let items=state.projects.filter(p=>(f==='all'||p.status===f)&&(`${p.name} ${p.category}`.toLowerCase().includes(q))).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));$('projectList').innerHTML=items.length?items.map(p=>`<article class="card project-card"><div><h3>${esc(p.name)}</h3><p>${esc(p.category)} · ${esc(p.dimensions||'Sans dimensions')}</p><span class="pill ${p.status==='archived'?'archived':''}">${p.status==='archived'?'Archivé':'En préparation'}</span></div><div style="text-align:right"><div class="amount">${money(projectTotal(p))}</div><button class="secondary" data-open="${p.id}" style="margin-top:8px">Ouvrir</button></div></article>`).join(''):'<div class="empty">Aucun devis. Créez votre premier projet.</div>';document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openProject(b.dataset.open));}
+function renderMaterials(){const list=[...state.materials].sort((a,b)=>a.name.localeCompare(b.name));$('materialList').innerHTML=list.length?list.map(m=>`<article class="card material-row"><div><strong>${esc(m.name)}</strong><p>${esc(m.family||'Divers')} · ${money(m.price)} / ${esc(m.unit)}<br>${esc(m.supplier||'Fournisseur non renseigné')} · relevé ${esc(m.date||'non daté')}</p>${safeUrl(m.url)?`<a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">Voir la source du prix</a>`:''}</div><button class="secondary" data-edit-material="${m.id}">Modifier</button></article>`).join(''):'<div class="empty">Votre catalogue est vide. Ajoutez vos matériaux et leurs sources de prix.</div>';document.querySelectorAll('[data-edit-material]').forEach(b=>b.onclick=()=>editMaterial(b.dataset.editMaterial));}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('projectSearch').oninput=renderProjects;$('statusFilter').onchange=renderProjects;
+$('newProject').onclick=()=>openProjectForm();
+function openProjectForm(p){$('projectForm').reset();$('projectId').value=p?.id||'';$('projectDialogTitle').textContent=p?'Modifier le projet':'Nouveau devis';$('projectName').value=p?.name||'';$('projectCategory').value=p?.category||'Terrasse';$('projectDescription').value=p?.description||'';$('projectDimensions').value=p?.dimensions||'';$('projectDialog').showModal();}
+$('projectForm').onsubmit=e=>{e.preventDefault();let id=$('projectId').value,p=state.projects.find(x=>x.id===id);if(p){Object.assign(p,{name:$('projectName').value,category:$('projectCategory').value,description:$('projectDescription').value,dimensions:$('projectDimensions').value});record(p,'Informations du projet modifiées');}else{p={id:uid(),name:$('projectName').value,category:$('projectCategory').value,description:$('projectDescription').value,dimensions:$('projectDimensions').value,status:'draft',lines:[],history:[],createdAt:new Date().toISOString()};record(p,'Création du devis');state.projects.push(p);}save();$('projectDialog').close();renderProjects();if(currentProjectId===p.id)openProject(p.id);};
+function openProject(id){currentProjectId=id;const p=state.projects.find(x=>x.id===id);if(!p)return;$('detailTitle').textContent=p.name;$('detailMeta').textContent=`${p.category} · ${p.dimensions||'Dimensions non renseignées'} · ${p.status==='archived'?'Archivé':'En préparation'}`;$('archiveProjectBtn').textContent=p.status==='archived'?'Réactiver le devis':'Archiver le devis';renderLines(p);if(!$('detailDialog').open)$('detailDialog').showModal();}
+function renderLines(p){$('quoteLines').innerHTML=(p.lines||[]).length?p.lines.map(l=>`<div class="line"><div><strong>${esc(l.name)}</strong><small>${Number(l.qty)} ${esc(l.unit)} × ${money(l.price)} · ${esc(l.supplier||'Fournisseur non renseigné')}</small>${l.note?`<small><br>${esc(l.note)}</small>`:''}</div><div class="line-actions"><strong>${money(l.qty*l.price)}</strong><button class="secondary" data-edit-line="${l.id}">✎</button><button class="secondary" data-del-line="${l.id}">✕</button></div></div>`).join(''):'<div class="empty">Aucun matériau dans ce devis.</div>';$('quoteTotal').textContent=money(projectTotal(p));$('historyList').innerHTML=(p.history||[]).map(h=>`<li>${new Date(h.date).toLocaleString('fr-FR')} — ${esc(h.action)} — ${money(h.total)}</li>`).join('');document.querySelectorAll('[data-edit-line]').forEach(b=>b.onclick=()=>editLine(b.dataset.editLine));document.querySelectorAll('[data-del-line]').forEach(b=>b.onclick=()=>{if(confirm('Supprimer ce matériau du devis ?')){p.lines=p.lines.filter(l=>l.id!==b.dataset.delLine);record(p,'Matériau supprimé');save();renderLines(p);renderProjects();}});}
+$('editProjectBtn').onclick=()=>{const p=state.projects.find(x=>x.id===currentProjectId);$('detailDialog').close();openProjectForm(p);};
+$('archiveProjectBtn').onclick=()=>{const p=state.projects.find(x=>x.id===currentProjectId);p.status=p.status==='archived'?'draft':'archived';record(p,p.status==='archived'?'Devis archivé':'Devis réactivé');save();openProject(p.id);renderProjects();};
+$('addLineBtn').onclick=()=>editLine(null);
+function editLine(id){const p=state.projects.find(x=>x.id===currentProjectId),l=p.lines.find(x=>x.id===id);$('lineForm').reset();$('lineId').value=l?.id||'';$('lineMaterial').innerHTML='<option value="">Saisie libre…</option>'+state.materials.map(m=>`<option value="${m.id}">${esc(m.name)} (${money(m.price)}/${esc(m.unit)})</option>`).join('');$('lineMaterial').value=l?.materialId||'';if($('lineMaterial').value!==(l?.materialId||''))$('lineMaterial').value='';$('lineName').value=l?.name||'';$('lineQty').value=l?.qty??1;$('linePrice').value=l?.price??'';$('lineUnit').value=l?.unit||'';$('lineNote').value=l?.note||'';$('lineDialog').showModal();}
+$('lineMaterial').onchange=()=>{const m=state.materials.find(x=>x.id===$('lineMaterial').value);if(m){$('lineName').value=m.name;$('linePrice').value=m.price;$('lineUnit').value=m.unit;}};
+$('lineForm').onsubmit=e=>{e.preventDefault();const p=state.projects.find(x=>x.id===currentProjectId),id=$('lineId').value,m=state.materials.find(x=>x.id===$('lineMaterial').value),old=p.lines.find(x=>x.id===id);const l={id:id||uid(),materialId:m?.id||null,name:$('lineName').value.trim()||m?.name||'Matériau',supplier:m?.supplier||old?.supplier||'',qty:Number($('lineQty').value),price:Number($('linePrice').value),unit:$('lineUnit').value,note:$('lineNote').value};if(old)Object.assign(old,l);else p.lines.push(l);record(p,old?'Ligne de matériau modifiée':'Matériau ajouté');save();$('lineDialog').close();renderLines(p);renderProjects();};
+$('newMaterial').onclick=()=>editMaterial(null);
+function editMaterial(id){const m=state.materials.find(x=>x.id===id);$('materialForm').reset();$('materialId').value=m?.id||'';$('materialDialogTitle').textContent=m?'Modifier le matériau':'Nouveau matériau';$('materialName').value=m?.name||'';$('materialFamily').value=m?.family||'';$('materialPrice').value=m?.price??'';$('materialUnit').value=m?.unit||'';$('materialSupplier').value=m?.supplier||'';$('materialUrl').value=m?.url||'';$('materialDate').value=m?.date||today();$('materialComment').value=m?.comment||'';$('deleteMaterialBtn').hidden=!m;$('materialDialog').showModal();}
+$('materialForm').onsubmit=e=>{e.preventDefault();const id=$('materialId').value,m={id:id||uid(),name:$('materialName').value,family:$('materialFamily').value,price:Number($('materialPrice').value),unit:$('materialUnit').value,supplier:$('materialSupplier').value,url:$('materialUrl').value,date:$('materialDate').value,comment:$('materialComment').value};const i=state.materials.findIndex(x=>x.id===id);if(i>=0)state.materials[i]=m;else state.materials.push(m);save();$('materialDialog').close();renderMaterials();};
+$('printBtn').onclick=()=>window.print();
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'Bricolo Devis',version:1,exportedAt:new Date().toISOString(),...state},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`bricolo-devis-sauvegarde-${today()}.json`;a.click();URL.revokeObjectURL(a.href);$('backupMessage').textContent='Sauvegarde téléchargée.';};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.projects)||!Array.isArray(d.materials))throw Error('Format non reconnu');if(confirm('Remplacer les données présentes sur ce téléphone par cette sauvegarde ?')){state=normalize({projects:d.projects,materials:d.materials});currentProjectId=null;save();renderProjects();renderMaterials();$('backupMessage').textContent='Sauvegarde restaurée.';}}catch(err){$('backupMessage').textContent='Impossible de lire ce fichier de sauvegarde.';}e.target.value='';};
+$('deleteProjectBtn').onclick=()=>{const p=state.projects.find(x=>x.id===currentProjectId);if(!p)return;if(confirm('Supprimer définitivement le devis « '+p.name+' » ? Pensez à faire une sauvegarde avant.')){state.projects=state.projects.filter(x=>x.id!==p.id);currentProjectId=null;save();$('detailDialog').close();renderProjects();}};
+$('deleteMaterialBtn').onclick=()=>{const id=$('materialId').value;if(id&&confirm('Supprimer ce matériau du catalogue ? Les devis existants gardent leurs lignes.')){state.materials=state.materials.filter(x=>x.id!==id);save();$('materialDialog').close();renderMaterials();}};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').hidden=false;});
+$('installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').hidden=true;};
+if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+load();renderProjects();renderMaterials();
+
+</script>
+</body>
+</html>
